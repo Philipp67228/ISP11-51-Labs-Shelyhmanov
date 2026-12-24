@@ -5,6 +5,20 @@ from dictionary import normalize
 from ui import ask_int
 
 
+def pick_questions(words, count, sample=None):
+    """Выбирает count случайных пар из словаря.
+
+    sample можно передать в тестах вместо random.sample.
+    """
+    picker = sample or random.sample
+    return picker(list(words.items()), count)
+
+
+def check_answer(answer, translation):
+    """Проверяет ответ с учётом регистра и пробелов по краям."""
+    return normalize(answer) == translation
+
+
 def run_training(words):
     """Тренировка. Коллекции: list (случайный порядок вопросов),
     set (слова, в которых были ошибки)."""
@@ -14,7 +28,7 @@ def run_training(words):
     count = ask_int(f"Сколько слов проверить (1-{len(words)})? ", 1, len(words))
     if count is None:
         return
-    questions = random.sample(list(words.items()), count)
+    questions = pick_questions(words, count)
     mistakes = set()
     correct = 0
     print("Переведите слово (пустая строка — завершить досрочно).")
@@ -24,7 +38,7 @@ def run_training(words):
         if not answer.strip():
             break
         asked += 1
-        if normalize(answer) == translation:
+        if check_answer(answer, translation):
             correct += 1
             print("  Верно!")
         else:
